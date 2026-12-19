@@ -55,7 +55,7 @@ async function loadFred(key,id){
  if(!r.ok)throw Error(`${id} HTTP ${r.status}`);
  const txt=await r.text();
  if(!txt.includes('observation_date'))throw Error(`${id}: response is not a FRED CSV`);
- const lines=txt.trim().split(/\\r?\\n/),head=lines.shift().split(','),dateCol=head.indexOf('observation_date'),valueCol=head.indexOf(id);
+ const lines=txt.trim().split(/\r?\n/),head=lines.shift().split(','),dateCol=head.indexOf('observation_date'),valueCol=head.indexOf(id);
  if(dateCol<0||valueCol<0)throw Error(`${id}: unexpected CSV columns`);
  const out={};
  for(const line of lines){const a=line.split(','),date=a[dateCol],raw=(a[valueCol]??'').trim(),v=Number(raw);if(date&&raw!==''&&raw!=='.'&&Number.isFinite(v))out[date]=v}
@@ -98,7 +98,7 @@ async function loadAllMacro(){
  $('macroStatus').style.color=good.length===6?'#54c49a':'#e4b96d';
  $('macroStatus').title=results.map(x=>x.ok?`${x.id}: ${x.n} observations`:`${x.id}: ${x.error}`).join('\n');
  if(good.length===0){
-  $('sourceBanner').innerHTML='FRED macro data could not be reached. Make sure you launched AURUM using aurum_server.py at http://127.0.0.1:8000 rather than opening the HTML file directly. No macro values are fabricated.';
+  $('sourceBanner').innerHTML='Macro data could not be parsed. Check the individual series status in the MACRO indicator; no values are fabricated.';
  }else if(good.length<6){
   $('sourceBanner').textContent=`${good.length} of 6 FRED macro series loaded. Missing series remain blank; hover the Macro status badge for details.`;
  }else{
