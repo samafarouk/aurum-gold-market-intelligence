@@ -158,9 +158,6 @@ Cloudflare Pages
                  v
        Dashboard charts and KPIs
 ```
-
-The FRED API key is stored as a Cloudflare environment secret. It should never be embedded in client-side JavaScript or committed to the public repository.
-
 ---
 
 ## Repository structure
