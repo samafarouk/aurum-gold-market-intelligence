@@ -186,38 +186,6 @@ aurum-gold-market-intelligence/
 
 ---
 
-## Deployment
-
-The live application is deployed through Cloudflare Pages and connected to the GitHub repository.
-
-### Cloudflare configuration
-
-- Framework preset: `None`
-- Build command: `exit 0`
-- Build output directory: `.`
-- Root directory: `AURUM`
-- Production branch: `main`
-
-### Required secret
-
-In the Cloudflare project settings, add the following secret:
-
-| Variable | Value |
-|---|---|
-| `FRED_API_KEY` | Your private FRED API key |
-
-Do not put the key in this README, in `index.html`, in `fred.js`, or in any committed configuration file.
-
-After committing changes to the production branch, Cloudflare Pages can automatically build and deploy the updated application.
-
-### Local development
-
-The deployed dashboard uses Cloudflare Pages Functions for its FRED endpoint. Running the HTML file directly from the filesystem does not provide that server-side endpoint.
-
-For local development of the complete Pages application, use the Cloudflare Pages local development workflow with Wrangler and configure the FRED secret locally using the supported secrets workflow. Do not expose the key in source code.
-
----
-
 ## Limitations and responsible use
 
 AURUM is an independent research and educational project. It is not a broker, exchange, investment adviser, or official source of executable market prices.
