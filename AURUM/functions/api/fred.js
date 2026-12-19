@@ -8,7 +8,7 @@ const ALLOWED_SERIES = new Set([
   "VIXCLS"
 ]);
 
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
   const params = new URL(request.url).searchParams;
 
   const id = params.get("id");
@@ -29,30 +29,49 @@ export async function onRequestGet({ request }) {
     });
   }
 
+  if (!env.FRED_API_KEY) {
+    return new Response("FRED_API_KEY secret is missing", {
+      status: 500
+    });
+  }
+
   const url = new URL(
-    "https://fred.stlouisfed.org/graph/fredgraph.csv"
+    "https://api.stlouisfed.org/fred/series/observations"
   );
 
-  url.searchParams.set("id", id);
-  url.searchParams.set("cosd", start);
-  url.searchParams.set("coed", end);
+  url.searchParams.set("series_id", id);
+  url.searchParams.set("api_key", env.FRED_API_KEY);
+  url.searchParams.set("file_type", "json");
+  url.searchParams.set("observation_start", start);
+  url.searchParams.set("observation_end", end);
 
   try {
     const response = await fetch(url.toString());
 
     if (!response.ok) {
-      return new Response(`FRED error: ${response.status}`, {
+      console.error("FRED API HTTP error:", response.status);
+      return new Response("FRED API request failed", {
         status: 502
       });
     }
 
-    const csv = await response.text();
+    const data = await response.json();
 
-    if (!csv.includes("observation_date")) {
-      return new Response("Invalid FRED response", {
+    if (!Array.isArray(data.observations)) {
+      console.error("Unexpected FRED response");
+      return new Response("Invalid FRED API response", {
         status: 502
       });
     }
+
+    const rows = data.observations
+      .filter(o => o.value !== "." && o.value !== "")
+      .map(o => `${o.date},${o.value}`);
+
+    const csv = [
+      `observation_date,${id}`,
+      ...rows
+    ].join("\n");
 
     return new Response(csv, {
       headers: {
@@ -62,7 +81,9 @@ export async function onRequestGet({ request }) {
     });
 
   } catch (error) {
-    return new Response("Unable to retrieve FRED data", {
+    console.error("FRED connection error:", error.message);
+
+    return new Response("Unable to retrieve FRED observations", {
       status: 502
     });
   }
